@@ -1,0 +1,23 @@
+name: Compilar para PS2
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Dependencias
+        run: apk add --no-cache make gmp mpc1 mpfr4 xorriso unzip
+      - uses: actions/checkout@v4
+      - name: Descompactar
+        run: unzip -o farol-ps2.zip
+      - name: Compilar
+        working-directory: farol-ps2
+        run: |
+          make
+          make iso MKISOFS="xorriso -as mkisofs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: o-ultimo-farol
+          path: |
+            farol-ps2/FAROL.ELF
+            farol-ps2/FAROL.iso
